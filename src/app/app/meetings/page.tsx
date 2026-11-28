@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CalendarCheck2 } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/ui/states";
 import { createClient } from "@/lib/supabase/server";
@@ -50,9 +51,9 @@ export default async function MeetingsPage({ searchParams }: PageProps<"/app/mee
           action={
             <>
               <DemoDataButton />
-              <a href="/app/clients?new=1" className="inline-flex h-9 items-center rounded-md border bg-surface px-4 text-sm font-medium hover:bg-muted">
+              <Link href="/app/clients?new=1" className="inline-flex h-9 items-center rounded-md border bg-surface px-4 text-sm font-medium hover:bg-muted">
                 Add a client
-              </a>
+              </Link>
             </>
           }
         />
