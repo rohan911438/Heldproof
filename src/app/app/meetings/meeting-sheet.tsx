@@ -258,8 +258,8 @@ function DisputeThread({ detail }: { detail: MeetingDetail }) {
   const openingNote = detail.events.filter((e) => e.to_state === "disputed").at(-1)?.note;
 
   return (
-    <section className="rounded-lg border border-status-danger/30 bg-status-danger/5 p-4">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-status-danger">
+    <section className={open ? "rounded-lg border border-status-danger/30 bg-status-danger/5 p-4" : "rounded-lg border bg-muted/40 p-4"}>
+      <h3 className={open ? "flex items-center gap-2 text-sm font-semibold text-status-danger" : "flex items-center gap-2 text-sm font-semibold text-muted-foreground"}>
         <ShieldAlert className="size-4" aria-hidden /> {open ? "Open dispute" : "Dispute resolved"}
       </h3>
       {openingNote && <p className="mt-2 text-sm">&ldquo;{openingNote}&rdquo;</p>}
