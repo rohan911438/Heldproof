@@ -548,6 +548,74 @@ export type Database = {
           },
         ];
       };
+      integration_review_items: {
+        Row: {
+          agency_id: string;
+          created_at: string;
+          dedupe_key: string | null;
+          details: NonNullable<Json>;
+          id: string;
+          integration_id: string | null;
+          kind: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          resolved_meeting_id: string | null;
+          status: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agency_id: string;
+          created_at?: string;
+          dedupe_key?: string | null;
+          details?: NonNullable<Json>;
+          id?: string;
+          integration_id?: string | null;
+          kind: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          resolved_meeting_id?: string | null;
+          status?: string;
+          title: string;
+        };
+        Update: {
+          agency_id?: string;
+          created_at?: string;
+          dedupe_key?: string | null;
+          details?: NonNullable<Json>;
+          id?: string;
+          integration_id?: string | null;
+          kind?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          resolved_meeting_id?: string | null;
+          status?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "integration_review_items_agency_id_fkey";
+            columns: ["agency_id"];
+            isOneToOne: false;
+            referencedRelation: "agencies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "integration_review_items_integration_id_fkey";
+            columns: ["integration_id"];
+            isOneToOne: false;
+            referencedRelation: "integrations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "integration_review_items_resolved_meeting_id_fkey";
+            columns: ["resolved_meeting_id"];
+            isOneToOne: false;
+            referencedRelation: "meetings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       integration_secrets: {
         Row: {
           credentials_encrypted: string | null;
@@ -590,6 +658,7 @@ export type Database = {
           last_error: string | null;
           last_synced_at: string | null;
           provider: Database["public"]["Enums"]["integration_provider"];
+          settings: NonNullable<Json>;
           status: Database["public"]["Enums"]["integration_status"];
           updated_at: string;
           webhook_token: string;
@@ -606,6 +675,7 @@ export type Database = {
           last_error?: string | null;
           last_synced_at?: string | null;
           provider: Database["public"]["Enums"]["integration_provider"];
+          settings?: NonNullable<Json>;
           status?: Database["public"]["Enums"]["integration_status"];
           updated_at?: string;
           webhook_token?: string;
@@ -621,6 +691,7 @@ export type Database = {
           last_error?: string | null;
           last_synced_at?: string | null;
           provider?: Database["public"]["Enums"]["integration_provider"];
+          settings?: NonNullable<Json>;
           status?: Database["public"]["Enums"]["integration_status"];
           updated_at?: string;
           webhook_token?: string;
