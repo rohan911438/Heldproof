@@ -15,3 +15,10 @@ Decisions made during the build that aren't covered in the prompts. Newest first
 - `@types/node` pinned to 24 (matches local Node v24 and CI).
 - Vite resolves tsconfig paths natively (`resolve.tsconfigPaths`), so the `vite-tsconfig-paths` plugin isn't needed.
 - Playwright: Chromium desktop + Pixel 7 mobile; test timeout 60 s, because the first dev compile is slow locally.
+
+## 2026-11-29 · Performance pass
+- **Region:** Supabase lives in ap-northeast-2 (Seoul). Vercel functions are pinned to `icn1` in `vercel.json`, measured via `/api/health` (iad1 ≈ 650 ms per Supabase call, bom1 ≈ 180, sin1 ≈ 125, icn1 ≈ 30). Self-hosted Docker deployments should run in or near Seoul too, or move the database.
+- **Loading UI:** `loading.tsx` in every /app section and the portal, so navigation paints a skeleton immediately while the server streams.
+- **DB:** migration 0009 adds indexes for hot reads (deliveries by agency/time, meetings by campaign/invoice, sent-email count) and for cascading FKs (agency purge). **Needs running on remote** along with 0007/0008.
+- **Concurrency:** the email queue claims rows (`queued → sending`) before sending, so overlapping cron runs can't double-send. Bulk transitions use a bounded pool (`mapPool`, 6 in flight) over the row-locking `transition_meeting` RPC. Verification tokens are batch-inserted.
+- **Security fix found on the way:** `/login` and `/signup` redirected signed-in users to a raw `?next=`. All post-auth redirects now go through `safeNext` (blocks `//host`, `/\host`, absolute URLs, control chars).
