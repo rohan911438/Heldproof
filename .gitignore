@@ -1,0 +1,41 @@
+# dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# env files (never commit secrets)
+.env
+.env.local
+.env.*.local
+.env*.local
+!.env.example
+
+# next.js / build
+.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# cloudflare / opennext
+.open-next/
+.wrangler/
+.dev.vars
+
+# supabase
+supabase/.temp/
+supabase/.branches/
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# claude code local state
+.claude/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*

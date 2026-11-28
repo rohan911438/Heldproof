@@ -1,0 +1,8 @@
+.next
+.open-next
+.wrangler
+node_modules
+package-lock.json
+supabase/.temp
+IDEA
+PROMPTS

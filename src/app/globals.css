@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+/*
+ * Heldproof design tokens: "precise, calm, evidence-grade".
+ * See IDEA/12-design-direction.md. Change colours here only.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --background: #fafaf7;
+  --surface: #ffffff;
+  --foreground: #0b0d0c;
+  --muted: #f1f1ec;
+  --muted-foreground: #5f645f;
+  --border: #e4e4dd;
+  --ring: #0f7a52;
+
+  --accent: #0f7a52; /* ledger green: verified + primary actions only */
+  --accent-foreground: #ffffff;
+  --accent-soft: #e3f2ea;
+
+  --status-booked: #6b7280;
+  --status-held: #2563eb;
+  --status-verified: #0f7a52;
+  --status-warning: #b45309;
+  --status-danger: #c2410c;
+
+  --radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #0b0d0c;
+    --surface: #121513;
+    --foreground: #ecefe9;
+    --muted: #181c19;
+    --muted-foreground: #9aa39b;
+    --border: #252a26;
+    --ring: #34c38a;
+    --accent: #34c38a;
+    --accent-foreground: #04140c;
+    --accent-soft: #0f2a1d;
+    --status-booked: #9ca3af;
+    --status-held: #60a5fa;
+    --status-verified: #34c38a;
+    --status-warning: #f59e0b;
+    --status-danger: #fb7185;
+  }
+}
+
+:root[data-theme="dark"] {
+  --background: #0b0d0c;
+  --surface: #121513;
+  --foreground: #ecefe9;
+  --muted: #181c19;
+  --muted-foreground: #9aa39b;
+  --border: #252a26;
+  --ring: #34c38a;
+  --accent: #34c38a;
+  --accent-foreground: #04140c;
+  --accent-soft: #0f2a1d;
+  --status-booked: #9ca3af;
+  --status-held: #60a5fa;
+  --status-verified: #34c38a;
+  --status-warning: #f59e0b;
+  --status-danger: #fb7185;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-status-booked: var(--status-booked);
+  --color-status-held: var(--status-held);
+  --color-status-verified: var(--status-verified);
+  --color-status-warning: var(--status-warning);
+  --color-status-danger: var(--status-danger);
+  --radius-DEFAULT: var(--radius);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Faint ledger grid used behind marketing sections. */
+.bg-ledger-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--foreground) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--foreground) 5%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 48px 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
