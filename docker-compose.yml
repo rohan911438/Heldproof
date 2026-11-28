@@ -1,0 +1,44 @@
+# Self-hosted Heldproof.
+#   1. cp .env.example .env.production   (fill in server secrets)
+#   2. docker compose --env-file .env.production up -d --build
+# Run it close to your Supabase region (ours is ap-northeast-2 / Seoul): every page makes DB round trips.
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+    image: heldproof:latest
+    restart: unless-stopped
+    env_file: .env.production
+    ports:
+      - "${PORT:-3000}:3000"
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  # Calls the job endpoints on schedule. Jobs hold a DB lease, so running this alongside
+  # Vercel cron or GitHub Actions is safe (overlapping calls are skipped, never doubled).
+  scheduler:
+    image: alpine:3.20
+    restart: unless-stopped
+    depends_on:
+      - web
+    environment:
+      CRON_SECRET: ${CRON_SECRET}
+      TARGET: http://web:3000
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache curl >/dev/null
+        printf '%s\n' \
+          "*/15 * * * * . /etc/cronenv; call sync" \
+          "5 * * * * . /etc/cronenv; call hourly" \
+          "20 18 * * * . /etc/cronenv; call daily" > /etc/crontabs/root
+        { echo "CRON_SECRET='$$CRON_SECRET'"; echo "TARGET='$$TARGET'"; echo 'call() { curl -fsS -m 320 -X POST -H "Authorization: Bearer $$CRON_SECRET" "$$TARGET/api/cron/$$1" >/dev/null || echo "cron $$1 failed"; }'; } > /etc/cronenv
+        chmod 600 /etc/cronenv
+        exec crond -f -l 8

@@ -114,8 +114,20 @@ export async function sendDueReminders() {
     const half = ((m.client?.auto_confirm_days ?? 3) * 86_400_000) / 2;
     return now - new Date(m.held_at).getTime() > half;
   });
+  if (!due.length) return { sent: 0 };
+  // Claim before sending (stamp only rows still unstamped) so overlapping runs never remind twice.
+  const { data: claimed } = await admin
+    .from("meetings")
+    .update({ last_reminder_at: new Date().toISOString() })
+    .in(
+      "id",
+      due.map((m) => m.id),
+    )
+    .is("last_reminder_at", null)
+    .select("id");
+  if (!claimed?.length) return { sent: 0 };
   return sendVerificationRequests(
-    due.map((m) => m.id),
+    claimed.map((m) => m.id),
     { reminder: true },
   );
 }

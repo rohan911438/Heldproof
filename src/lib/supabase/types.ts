@@ -931,6 +931,25 @@ export type Database = {
           },
         ];
       };
+      job_locks: {
+        Row: {
+          holder: string;
+          job: string;
+          locked_until: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          holder: string;
+          job: string;
+          locked_until: string;
+        };
+        Update: {
+          holder?: string;
+          job?: string;
+          locked_until?: string;
+        };
+        Relationships: [];
+      };
       job_runs: {
         Row: {
           details: NonNullable<Json>;
@@ -1577,6 +1596,10 @@ export type Database = {
     };
     Functions: {
       auto_confirm_meetings: { Args: Record<PropertyKey, never>; Returns: number };
+      claim_job: {
+        Args: { p_holder: string; p_job: string; p_seconds?: number };
+        Returns: boolean;
+      };
       compute_billing_status: {
         Args: {
           p_current: Database["public"]["Enums"]["billing_status"];
@@ -1632,6 +1655,7 @@ export type Database = {
       is_client_member: { Args: { p_client_id: string }; Returns: boolean };
       is_service_role: { Args: Record<PropertyKey, never>; Returns: boolean };
       purge_demo_data: { Args: { p_agency_id: string }; Returns: undefined };
+      release_job: { Args: { p_holder: string; p_job: string }; Returns: undefined };
       transition_meeting: {
         Args: {
           p_actor?: string;

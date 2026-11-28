@@ -1,0 +1,41 @@
+name: Cron
+
+# Free scheduler for the hosted (Vercel) deployment. Vercel Hobby only runs daily crons,
+# so the hourly job (auto-confirm, reminders, Friday reports, integration sync) runs from here.
+# Needs repository secrets APP_URL (e.g. https://heldproof.vercel.app) and CRON_SECRET.
+# Self-hosted Docker deployments use the `scheduler` service in docker-compose.yml instead.
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run
+        type: choice
+        options: [hourly, sync, daily]
+        default: hourly
+
+concurrency:
+  group: cron
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Call job endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          JOB: ${{ inputs.job || 'hourly' }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::notice::APP_URL / CRON_SECRET secrets not set; skipping."
+            exit 0
+          fi
+          code=$(curl -sS -o response.json -w '%{http_code}' --max-time 320 -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/$JOB")
+          echo "HTTP $code"; cat response.json; echo
+          test "$code" = "200"
