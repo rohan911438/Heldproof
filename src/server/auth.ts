@@ -117,8 +117,9 @@ export type PortalContext = {
 /**
  * Portal access: client members of this client, or members of the owning
  * agency (so agencies can preview the portal). Anyone else gets a 404.
+ * Cached per request: metadata, layout and page all call it.
  */
-export async function requirePortal(agencySlug: string, clientSlug: string): Promise<PortalContext> {
+export const requirePortal = cache(async (agencySlug: string, clientSlug: string): Promise<PortalContext> => {
   const user = await requireUser(`/p/${agencySlug}/${clientSlug}`);
   const { agencies, clients } = await getMemberships();
   const cm = clients.find((c) => c.agency.slug === agencySlug && c.client.slug === clientSlug);
@@ -144,7 +145,7 @@ export async function requirePortal(agencySlug: string, clientSlug: string): Pro
     }
   }
   notFound();
-}
+});
 
 export class AuthorizationError extends Error {
   constructor(message = "You don't have permission to do that.") {

@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { z } from "zod";
 import { fail, fromZod, ok, type ActionResult } from "@/lib/action";
 import { createClient } from "@/lib/supabase/server";
@@ -13,10 +14,6 @@ const passwordSchema = z
   .max(72, { error: "Use at most 72 characters." });
 
 /** Only allow same-site relative redirects (prevents open redirects). */
-function safeNext(next: unknown, fallback = "/app"): string {
-  if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//")) return fallback;
-  return next;
-}
 
 async function siteOrigin(): Promise<string> {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");

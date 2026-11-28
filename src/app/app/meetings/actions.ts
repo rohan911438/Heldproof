@@ -1,5 +1,6 @@
 "use server";
 
+import { mapPool } from "@/lib/concurrency";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fail, fromZod, ok, userMessage, type ActionResult } from "@/lib/action";
@@ -61,15 +62,14 @@ export async function bulkTransition(meetingIds: string[], to: "held" | "no_show
   const ids = z.array(z.string().uuid()).min(1).max(100).safeParse(meetingIds);
   if (!ids.success) return fail("Select at least one meeting.");
   const supabase = await createClient();
-  let done = 0;
-  const held: string[] = [];
-  for (const id of ids.data) {
+  // Each transition is its own row-locked RPC, so a small parallel pool is safe and ~6x faster than one-by-one.
+  const outcomes = await mapPool(ids.data, 6, async (id) => {
     const { error } = await supabase.rpc("transition_meeting", { p_meeting_id: id, p_to_state: to });
-    if (!error) {
-      done++;
-      if (to === "held") held.push(id);
-    }
-  }
+    return !error;
+  });
+  const succeeded = ids.data.filter((_, i) => outcomes[i]);
+  const done = succeeded.length;
+  const held = to === "held" ? succeeded : [];
   if (held.length) await sendVerificationRequests(held);
   revalidatePath("/app", "layout");
   const failed = ids.data.length - done;

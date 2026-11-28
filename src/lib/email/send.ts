@@ -129,6 +129,9 @@ export async function flushEmailQueue(max = 50): Promise<number> {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { count } = await admin.from("email_log").select("id", { count: "exact", head: true }).eq("status", "sent").gte("sent_at", since);
     if ((count ?? 0) >= env.EMAIL_DAILY_LIMIT) break;
+    // Claim the row atomically so a concurrent run (overlapping cron, retry) can't send it twice.
+    const { data: claimed } = await admin.from("email_log").update({ status: "sending" }).eq("id", row.id).eq("status", "queued").select("id");
+    if (!claimed?.length) continue;
     const result = await postToResend(env.RESEND_API_KEY, row.payload as Record<string, unknown>);
     await admin
       .from("email_log")

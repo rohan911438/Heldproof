@@ -44,9 +44,18 @@ export async function sendVerificationRequests(meetingIds: string[], opts: { rem
       const email = approver.email;
       if (!email) continue;
       const items: VerificationItem[] = [];
-      for (const m of list) {
-        const token = randomToken();
-        await admin.from("verification_tokens").insert({ token_hash: await sha256Hex(token), meeting_id: m.id, user_id: approver.user_id });
+      // One batched insert per approver instead of one round-trip per meeting.
+      const tokens = list.map(() => randomToken());
+      const hashes = await Promise.all(tokens.map((t) => sha256Hex(t)));
+      const { error: tokenError } = await admin
+        .from("verification_tokens")
+        .insert(list.map((m, i) => ({ token_hash: hashes[i]!, meeting_id: m.id, user_id: approver.user_id })));
+      if (tokenError) {
+        console.error("[verification] token insert failed", tokenError.message);
+        continue;
+      }
+      for (const [i, m] of list.entries()) {
+        const token = tokens[i]!;
         const base = `${siteUrl()}/v/${token}`;
         const ev = (m.evidence ?? []).filter((e) => e.visible_to_client);
         const best = ev.find((e) => e.kind === "recording") ?? ev[0];
