@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 import { MobileNav } from "./mobile-nav";
 
 export const NAV = [
-  { href: "/#how", label: "How it works" },
+  { href: "/#story", label: "How it works" },
   { href: "/#product", label: "Product" },
   { href: "/pricing", label: "Pricing" },
   { href: "/security", label: "Security" },
@@ -46,7 +46,7 @@ const FOOTER = [
   {
     title: "Product",
     links: [
-      { href: "/#how", label: "How it works" },
+      { href: "/#story", label: "How it works" },
       { href: "/pricing", label: "Pricing" },
       { href: "/security", label: "Security" },
       { href: "/changelog", label: "Changelog" },
@@ -97,6 +97,9 @@ export function MarketingFooter() {
             </ul>
           </div>
         ))}
+      </div>
+      <div className="pointer-events-none overflow-hidden select-none" aria-hidden>
+        <p className="hp-wordmark font-display -mb-[0.12em] text-center whitespace-nowrap">Heldproof</p>
       </div>
       <div className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:px-6">
