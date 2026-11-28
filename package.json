@@ -16,15 +16,26 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "db:types": "npx supabase gen types typescript --project-id vfxjpgrfyapfgqdculbq --schema public > src/lib/supabase/types.ts"
+    "db:types": "npx supabase gen types typescript --project-id vfxjpgrfyapfgqdculbq --schema public > src/lib/supabase/types.ts",
+    "test:db": "bash tests/db/run.sh",
+    "db:bundle": "node scripts/bundle-sql.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.2",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "date-fns": "4.4.0",
+    "lucide-react": "1.83.0",
     "next": "16.4.6",
+    "pdf-lib": "1.17.1",
+    "radix-ui": "1.8.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "recharts": "3.11.2",
     "server-only": "0.0.1",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
