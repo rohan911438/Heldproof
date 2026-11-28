@@ -18,7 +18,8 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "db:types": "npx supabase gen types typescript --project-id vfxjpgrfyapfgqdculbq --schema public > src/lib/supabase/types.ts",
     "test:db": "bash tests/db/run.sh",
-    "db:bundle": "node scripts/bundle-sql.mjs"
+    "db:bundle": "node scripts/bundle-sql.mjs",
+    "db:types:local": "npx supabase gen types typescript --db-url postgresql://postgres:devpass@localhost:54329/postgres --schema public > src/lib/supabase/types.ts && prettier --write src/lib/supabase/types.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
