@@ -7,6 +7,7 @@ import { limit } from "@/lib/billing/plans";
 import { BILLING_MODELS } from "@/lib/ledger/transitions";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
+import { assignCampaigns } from "@/server/campaigns";
 import { requireAgency } from "@/server/auth";
 import { createInvite } from "@/server/invites";
 
@@ -170,13 +171,11 @@ export async function mapCampaign(campaignId: string, clientId: string | null): 
   const ctx = await requireAgency("admin");
   const ids = z.object({ campaignId: z.string().uuid(), clientId: z.string().uuid().nullable() }).safeParse({ campaignId, clientId });
   if (!ids.success) return fail("Invalid selection.");
-  const supabase = await createClient();
-  if (clientId) {
-    const { data: c } = await supabase.from("clients").select("id").eq("id", clientId).eq("agency_id", ctx.agency.id).maybeSingle();
-    if (!c) return fail("Client not found.");
+  try {
+    await assignCampaigns(ctx.agency.id, [campaignId], clientId);
+  } catch {
+    return fail("Couldn't update the campaign. Check the client still exists.");
   }
-  const { error } = await supabase.from("campaigns").update({ client_id: clientId }).eq("id", campaignId).eq("agency_id", ctx.agency.id);
-  if (error) return fail(userMessage(error));
   revalidatePath("/app", "layout");
   return ok(undefined, clientId ? "Campaign mapped" : "Campaign unmapped");
 }
