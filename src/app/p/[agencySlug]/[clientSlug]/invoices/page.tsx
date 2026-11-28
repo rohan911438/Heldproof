@@ -13,7 +13,7 @@ export default async function PortalInvoices({
   const { data: invoices } = await supabase
     .from("invoices")
     .select(
-      "id, number, period_start, period_end, status, currency, subtotal_cents, sent_at, invoice_lines(id, meeting_id, description, quantity, amount_cents, position)",
+      "id, number, period_start, period_end, status, currency, subtotal_cents, sent_at, share_token, invoice_lines(id, meeting_id, description, quantity, amount_cents, position)",
     )
     .eq("client_id", ctx.client.id)
     .in("status", ["sent", "paid"])
@@ -66,6 +66,22 @@ export default async function PortalInvoices({
                   </li>
                 ))}
             </ul>
+            <div className="flex flex-wrap gap-4 border-t px-4 py-2.5 text-sm">
+              <a
+                href={`/e/${inv.share_token}`}
+                className="font-medium hover:underline"
+                style={{ color: "var(--brand)" }}
+              >
+                Proof for every line
+              </a>
+              <a
+                href={`/api/invoices/${inv.share_token}/pdf?share=1`}
+                className="font-medium hover:underline"
+                style={{ color: "var(--brand)" }}
+              >
+                Download PDF
+              </a>
+            </div>
           </details>
         ))
       )}
