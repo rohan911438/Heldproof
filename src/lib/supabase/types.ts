@@ -1576,6 +1576,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      undo_client_review: { Args: { p_actor_id?: string; p_meeting_id: string }; Returns: Json };
       void_invoice: { Args: { p_invoice_id: string; p_reason: string }; Returns: undefined };
     };
     Enums: {
