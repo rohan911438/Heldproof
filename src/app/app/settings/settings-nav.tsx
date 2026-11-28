@@ -17,7 +17,7 @@ export function SettingsNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Settings" className="lg:sticky lg:top-20 lg:self-start">
-      <ul className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:flex-col">
+      <ul className="flex [scrollbar-width:none] gap-1 overflow-x-auto lg:flex-col">
         {ITEMS.map((it) => {
           const active = pathname === it.href;
           return (
@@ -27,7 +27,9 @@ export function SettingsNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm whitespace-nowrap transition-colors",
-                  active ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                  active
+                    ? "bg-muted font-medium"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                 )}
               >
                 <it.icon className="size-4" aria-hidden />

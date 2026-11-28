@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { FlaskConical } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/primitives";
 import { createClient } from "@/lib/supabase/server";
 import { requireAgency } from "@/server/auth";
 import { DemoDataButton, SimulateActivityButton } from "../../demo-button";
@@ -24,16 +30,20 @@ export default async function DemoSettingsPage() {
       <CardHeader>
         <div>
           <CardTitle className="flex items-center gap-2">
-            <FlaskConical className="size-4 text-accent" aria-hidden /> Demo data
+            <FlaskConical className="text-accent size-4" aria-hidden /> Demo data
           </CardTitle>
-          <CardDescription>Realistic sample clients and meetings so you can explore every feature. Nothing is ever emailed for demo data, and it never counts toward your plan.</CardDescription>
+          <CardDescription>
+            Realistic sample clients and meetings so you can explore every feature. Nothing is ever
+            emailed for demo data, and it never counts toward your plan.
+          </CardDescription>
         </div>
       </CardHeader>
       <CardContent className="grid gap-5">
-        <div className="rounded-lg border bg-muted/40 p-4 text-sm">
+        <div className="bg-muted/40 rounded-lg border p-4 text-sm">
           {loaded ? (
             <p>
-              <span className="font-medium">Loaded:</span> {clients.count} demo clients and {meetings.count} demo meetings.
+              <span className="font-medium">Loaded:</span> {clients.count} demo clients and{" "}
+              {meetings.count} demo meetings.
             </p>
           ) : (
             <p className="text-muted-foreground">No demo data in this workspace.</p>
@@ -51,7 +61,7 @@ export default async function DemoSettingsPage() {
             )}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Only admins can load or remove demo data.</p>
+          <p className="text-muted-foreground text-sm">Only admins can load or remove demo data.</p>
         )}
       </CardContent>
     </Card>

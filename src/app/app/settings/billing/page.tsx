@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/primitives";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/primitives";
 import { PLANS, PLAN_ORDER, effectivePlan, isReadOnly, limit } from "@/lib/billing/plans";
 import { createClient } from "@/lib/supabase/server";
 import { cn, formatDate } from "@/lib/utils";
@@ -14,12 +21,13 @@ function daysLeft(iso: string | null) {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 }
 
-const STATUS: Record<string, { label: string; tone: "verified" | "held" | "warning" | "neutral" }> = {
-  trialing: { label: "Trial", tone: "held" },
-  active: { label: "Active", tone: "verified" },
-  past_due: { label: "Payment failed", tone: "warning" },
-  canceled: { label: "Canceled", tone: "neutral" },
-};
+const STATUS: Record<string, { label: string; tone: "verified" | "held" | "warning" | "neutral" }> =
+  {
+    trialing: { label: "Trial", tone: "held" },
+    active: { label: "Active", tone: "verified" },
+    past_due: { label: "Payment failed", tone: "warning" },
+    canceled: { label: "Canceled", tone: "neutral" },
+  };
 
 export default async function BillingSettingsPage() {
   const { agency, role } = await requireAgency();
@@ -42,8 +50,12 @@ export default async function BillingSettingsPage() {
   return (
     <div className="grid gap-6">
       {isReadOnly(agency) && (
-        <div role="alert" className="rounded-lg border border-status-warning/40 bg-status-warning/5 px-4 py-3 text-sm text-status-warning">
-          Your workspace is read-only because the last payment failed. Update your payment method to continue. Your data is safe.
+        <div
+          role="alert"
+          className="border-status-warning/40 bg-status-warning/5 text-status-warning rounded-lg border px-4 py-3 text-sm"
+        >
+          Your workspace is read-only because the last payment failed. Update your payment method to
+          continue. Your data is safe.
         </div>
       )}
       <Card>
@@ -70,10 +82,18 @@ export default async function BillingSettingsPage() {
               {used} / {Number.isFinite(clientLimit) ? clientLimit : "∞"}
             </span>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-            <div className={cn("h-full rounded-full transition-all", pct >= 100 ? "bg-status-warning" : "bg-accent")} style={{ width: `${pct}%` }} />
+          <div className="bg-muted mt-2 h-2 overflow-hidden rounded-full">
+            <div
+              className={cn(
+                "h-full rounded-full transition-all",
+                pct >= 100 ? "bg-status-warning" : "bg-accent",
+              )}
+              style={{ width: `${pct}%` }}
+            />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">Demo and archived clients don&apos;t count.</p>
+          <p className="text-muted-foreground mt-2 text-xs">
+            Demo and archived clients don&apos;t count.
+          </p>
         </CardContent>
       </Card>
 
@@ -82,28 +102,47 @@ export default async function BillingSettingsPage() {
           const p = PLANS[id];
           const isCurrent = id === current;
           return (
-            <div key={id} className={cn("flex flex-col rounded-xl border bg-surface p-5", isCurrent && "border-accent ring-1 ring-accent/30")}>
+            <div
+              key={id}
+              className={cn(
+                "bg-surface flex flex-col rounded-xl border p-5",
+                isCurrent && "border-accent ring-accent/30 ring-1",
+              )}
+            >
               <div className="flex items-center justify-between">
                 <p className="font-medium">{p.name}</p>
                 {isCurrent && <Badge tone="verified">Current</Badge>}
               </div>
               <p className="mt-2">
                 <span className="font-mono text-2xl font-semibold">${p.priceMonthly}</span>
-                <span className="text-sm text-muted-foreground">/mo</span>
+                <span className="text-muted-foreground text-sm">/mo</span>
               </p>
               <ul className="mt-4 grid flex-1 content-start gap-1.5 text-[13px]">
                 {p.highlights.map((h) => (
                   <li key={h} className="flex gap-2">
-                    <Check className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden /> {h}
+                    <Check className="text-accent mt-0.5 size-3.5 shrink-0" aria-hidden /> {h}
                   </li>
                 ))}
               </ul>
-              {canManage && !isCurrent && id !== "free" && <UpgradeButton plan={id} label={PLAN_ORDER.indexOf(id) > PLAN_ORDER.indexOf(current) ? `Upgrade to ${p.name}` : `Switch to ${p.name}`} />}
+              {canManage && !isCurrent && id !== "free" && (
+                <UpgradeButton
+                  plan={id}
+                  label={
+                    PLAN_ORDER.indexOf(id) > PLAN_ORDER.indexOf(current)
+                      ? `Upgrade to ${p.name}`
+                      : `Switch to ${p.name}`
+                  }
+                />
+              )}
             </div>
           );
         })}
       </div>
-      {!canManage && <p className="text-sm text-muted-foreground">Only the owner or an admin can change the plan.</p>}
+      {!canManage && (
+        <p className="text-muted-foreground text-sm">
+          Only the owner or an admin can change the plan.
+        </p>
+      )}
     </div>
   );
 }

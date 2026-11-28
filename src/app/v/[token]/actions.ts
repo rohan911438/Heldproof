@@ -20,9 +20,16 @@ export async function submitAnswer(token: string, form: FormData) {
     if (!res.ok && "failed" in res) redirect(`/v/${token}?error=failed`);
   } else if (action === "not_qualified") {
     const reason = String(form.get("reason") ?? "");
-    if (!NOT_QUALIFIED_REASONS.includes(reason as NotQualifiedReason)) redirect(`/v/${token}?a=not_qualified&error=reason`);
-    const note = String(form.get("note") ?? "").trim().slice(0, 1000);
-    const res = await applyLink(token, { action: "not_qualified", reason: reason as NotQualifiedReason, note }, await reqCtx());
+    if (!NOT_QUALIFIED_REASONS.includes(reason as NotQualifiedReason))
+      redirect(`/v/${token}?a=not_qualified&error=reason`);
+    const note = String(form.get("note") ?? "")
+      .trim()
+      .slice(0, 1000);
+    const res = await applyLink(
+      token,
+      { action: "not_qualified", reason: reason as NotQualifiedReason, note },
+      await reqCtx(),
+    );
     if (!res.ok && "failed" in res) redirect(`/v/${token}?a=not_qualified&error=failed`);
   }
   redirect(`/v/${token}`);

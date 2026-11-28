@@ -57,7 +57,10 @@ export function CampaignTable({
   const suggestions = rows.filter((r) => !r.clientId && r.suggestedClientId);
   const allChecked = visible.length > 0 && visible.every((r) => selected.has(r.id));
 
-  function run(fn: () => Promise<{ ok: boolean; message?: string; error?: string }>, after?: () => void) {
+  function run(
+    fn: () => Promise<{ ok: boolean; message?: string; error?: string }>,
+    after?: () => void,
+  ) {
     startTransition(async () => {
       const r = await fn();
       if (r.ok) {
@@ -77,15 +80,27 @@ export function CampaignTable({
               role="tab"
               aria-selected={view === v}
               href={v === "all" ? "/app/campaigns" : "/app/campaigns?view=unmapped"}
-              className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm", view === v ? "border-foreground bg-foreground text-background" : "bg-surface hover:bg-muted")}
+              className={cn(
+                "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm",
+                view === v
+                  ? "border-foreground bg-foreground text-background"
+                  : "bg-surface hover:bg-muted",
+              )}
             >
               {v === "all" ? `All ${rows.length}` : "Unassigned"}
-              {v === "unmapped" && unmappedCount > 0 && <span className="rounded-full bg-status-warning px-1.5 text-[11px] font-medium text-white">{unmappedCount}</span>}
+              {v === "unmapped" && unmappedCount > 0 && (
+                <span className="bg-status-warning rounded-full px-1.5 text-[11px] font-medium text-white">
+                  {unmappedCount}
+                </span>
+              )}
             </Link>
           ))}
         </div>
         {q && (
-          <Link href="/app/campaigns" className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-muted px-3 text-sm">
+          <Link
+            href="/app/campaigns"
+            className="bg-muted inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm"
+          >
             Matching &ldquo;{q}&rdquo; <span aria-hidden>×</span>
             <span className="sr-only">Clear search</span>
           </Link>
@@ -95,17 +110,29 @@ export function CampaignTable({
             variant="secondary"
             size="sm"
             loading={pending}
-            onClick={() => run(() => applySuggestionsAction(suggestions.map((s) => ({ campaignId: s.id, clientId: s.suggestedClientId! }))))}
+            onClick={() =>
+              run(() =>
+                applySuggestionsAction(
+                  suggestions.map((s) => ({ campaignId: s.id, clientId: s.suggestedClientId! })),
+                ),
+              )
+            }
           >
-            <Sparkles className="size-4" aria-hidden /> Apply {suggestions.length} suggestion{suggestions.length === 1 ? "" : "s"}
+            <Sparkles className="size-4" aria-hidden /> Apply {suggestions.length} suggestion
+            {suggestions.length === 1 ? "" : "s"}
           </Button>
         )}
       </div>
 
       {canEdit && selected.size > 0 && (
-        <div className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-surface p-2 pl-3 shadow-sm">
+        <div className="bg-surface sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-lg border p-2 pl-3 shadow-sm">
           <span className="text-sm font-medium">{selected.size} selected</span>
-          <NativeSelect aria-label="Assign to client" value={bulkClient} onChange={(e) => setBulkClient(e.target.value)} className="h-8 w-56 text-sm">
+          <NativeSelect
+            aria-label="Assign to client"
+            value={bulkClient}
+            onChange={(e) => setBulkClient(e.target.value)}
+            className="h-8 w-56 text-sm"
+          >
             <option value="">Choose a client…</option>
             <option value="__none">Unassign</option>
             {clients.map((c) => (
@@ -118,7 +145,13 @@ export function CampaignTable({
             size="sm"
             disabled={!bulkClient}
             loading={pending}
-            onClick={() => run(() => assignCampaignsAction([...selected], bulkClient === "__none" ? null : bulkClient), () => setSelected(new Set()))}
+            onClick={() =>
+              run(
+                () =>
+                  assignCampaignsAction([...selected], bulkClient === "__none" ? null : bulkClient),
+                () => setSelected(new Set()),
+              )
+            }
           >
             Assign
           </Button>
@@ -139,7 +172,11 @@ export function CampaignTable({
                       type="checkbox"
                       aria-label="Select all"
                       checked={allChecked}
-                      onChange={(e) => setSelected(e.target.checked ? new Set(visible.map((r) => r.id)) : new Set())}
+                      onChange={(e) =>
+                        setSelected(
+                          e.target.checked ? new Set(visible.map((r) => r.id)) : new Set(),
+                        )
+                      }
                       className="accent-[var(--accent)]"
                     />
                   </TH>
@@ -174,7 +211,7 @@ export function CampaignTable({
                   )}
                   <TD>
                     <p className="font-medium">{r.name}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-muted-foreground text-xs">
                       {PROVIDER[r.provider] ?? r.provider}
                       {r.status && ` · ${r.status}`}
                     </p>
@@ -188,7 +225,9 @@ export function CampaignTable({
                           key={r.clientId ?? "none"}
                           disabled={pending}
                           className={cn("h-8 text-sm", !r.clientId && "border-status-warning/50")}
-                          onChange={(e) => run(() => assignCampaignsAction([r.id], e.target.value || null))}
+                          onChange={(e) =>
+                            run(() => assignCampaignsAction([r.id], e.target.value || null))
+                          }
                         >
                           <option value="">Unassigned</option>
                           {clients.map((c) => (
@@ -200,10 +239,13 @@ export function CampaignTable({
                         {r.suggestedClientId && (
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 justify-self-start text-xs text-accent hover:underline"
-                            onClick={() => run(() => assignCampaignsAction([r.id], r.suggestedClientId))}
+                            className="text-accent inline-flex items-center gap-1 justify-self-start text-xs hover:underline"
+                            onClick={() =>
+                              run(() => assignCampaignsAction([r.id], r.suggestedClientId))
+                            }
                           >
-                            <Sparkles className="size-3" aria-hidden /> Looks like {clientName.get(r.suggestedClientId)}
+                            <Sparkles className="size-3" aria-hidden /> Looks like{" "}
+                            {clientName.get(r.suggestedClientId)}
                           </button>
                         )}
                       </div>
@@ -216,7 +258,9 @@ export function CampaignTable({
                   <TD className="text-right font-mono tabular-nums">{formatNumber(r.sent)}</TD>
                   <TD className="text-right font-mono tabular-nums">
                     {formatNumber(r.positive)}
-                    <span className="ml-1 text-xs text-muted-foreground">{formatPercent(safeRatio(r.positive, r.sent), 1)}</span>
+                    <span className="text-muted-foreground ml-1 text-xs">
+                      {formatPercent(safeRatio(r.positive, r.sent), 1)}
+                    </span>
                   </TD>
                   <TD className="text-right font-mono tabular-nums">{r.booked}</TD>
                   <TD className="text-right font-mono tabular-nums">{r.held}</TD>
@@ -225,7 +269,7 @@ export function CampaignTable({
               ))}
               {visible.length === 0 && (
                 <TR>
-                  <TD colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
+                  <TD colSpan={8} className="text-muted-foreground py-10 text-center text-sm">
                     Every campaign is assigned to a client.
                   </TD>
                 </TR>

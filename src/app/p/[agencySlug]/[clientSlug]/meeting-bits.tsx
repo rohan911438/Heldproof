@@ -15,7 +15,16 @@ const TONE: Record<string, string> = {
 };
 
 export function StatePill({ state }: { state: string }) {
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", TONE[state])}>{CLIENT_STATE_LABEL[state] ?? state}</span>;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+        TONE[state],
+      )}
+    >
+      {CLIENT_STATE_LABEL[state] ?? state}
+    </span>
+  );
 }
 
 export function Who({ m, href }: { m: PortalMeeting; href?: string }) {
@@ -29,14 +38,16 @@ export function Who({ m, href }: { m: PortalMeeting; href?: string }) {
       ) : (
         <p className="font-medium">{name}</p>
       )}
-      <p className="truncate text-sm text-muted-foreground">{[m.lead?.title, m.lead?.company].filter(Boolean).join(" · ") || m.lead?.email}</p>
+      <p className="text-muted-foreground truncate text-sm">
+        {[m.lead?.title, m.lead?.company].filter(Boolean).join(" · ") || m.lead?.email}
+      </p>
     </div>
   );
 }
 
 export function When({ iso, tz }: { iso: string; tz?: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+    <span className="text-muted-foreground inline-flex items-center gap-1.5 font-mono text-xs">
       <Clock className="size-3.5" aria-hidden /> {formatDateTime(iso, tz)}
     </span>
   );
@@ -44,7 +55,11 @@ export function When({ iso, tz }: { iso: string; tz?: string }) {
 
 const EV_ICON = { recording: Mic, transcript: FileText } as Record<string, typeof Mic>;
 
-export function EvidenceChips({ items }: { items: { kind: string; title: string | null; url: string | null }[] }) {
+export function EvidenceChips({
+  items,
+}: {
+  items: { kind: string; title: string | null; url: string | null }[];
+}) {
   if (!items.length) return null;
   return (
     <ul className="flex flex-wrap gap-1.5">
@@ -54,11 +69,16 @@ export function EvidenceChips({ items }: { items: { kind: string; title: string 
         return (
           <li key={i}>
             {e.url ? (
-              <a href={e.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-md border bg-surface px-2 py-1 text-xs hover:bg-muted">
+              <a
+                href={e.url}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-surface hover:bg-muted inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+              >
                 <Icon className="size-3.5" aria-hidden /> {label}
               </a>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-md border bg-surface px-2 py-1 text-xs">
+              <span className="bg-surface inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs">
                 <Icon className="size-3.5" aria-hidden /> {label}
               </span>
             )}

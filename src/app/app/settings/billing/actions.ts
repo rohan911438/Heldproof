@@ -9,7 +9,9 @@ import { requireAgency } from "@/server/auth";
  * integration (Lemon Squeezy) is built in prompt 14; until its env vars
  * are set this returns a clear message instead of a broken redirect.
  */
-export async function startCheckout(plan: Exclude<PlanId, "free">): Promise<ActionResult<{ url: string }>> {
+export async function startCheckout(
+  plan: Exclude<PlanId, "free">,
+): Promise<ActionResult<{ url: string }>> {
   await requireAgency("admin");
   if (!["starter", "growth", "scale"].includes(plan)) return fail("Unknown plan.");
   if (!process.env.LEMONSQUEEZY_API_KEY) {

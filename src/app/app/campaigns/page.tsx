@@ -19,11 +19,23 @@ export default async function CampaignsPage({ searchParams }: PageProps<"/app/ca
   const [campaigns, clients, meetings] = await Promise.all([
     supabase
       .from("campaigns")
-      .select("id, name, status, stats, client_id, external_id, integration:integrations(provider, label)")
+      .select(
+        "id, name, status, stats, client_id, external_id, integration:integrations(provider, label)",
+      )
       .eq("agency_id", ctx.agency.id)
       .order("name"),
-    supabase.from("clients").select("id, name, slug").eq("agency_id", ctx.agency.id).neq("status", "archived").order("name"),
-    supabase.from("meetings").select("campaign_id, state").eq("agency_id", ctx.agency.id).not("campaign_id", "is", null).limit(20000),
+    supabase
+      .from("clients")
+      .select("id, name, slug")
+      .eq("agency_id", ctx.agency.id)
+      .neq("status", "archived")
+      .order("name"),
+    supabase
+      .from("meetings")
+      .select("campaign_id, state")
+      .eq("agency_id", ctx.agency.id)
+      .not("campaign_id", "is", null)
+      .limit(20000),
   ]);
 
   const counts = new Map<string, { booked: number; held: number; verified: number }>();
@@ -58,7 +70,10 @@ export default async function CampaignsPage({ searchParams }: PageProps<"/app/ca
 
   return (
     <>
-      <PageHeader title="Campaigns" description="Every campaign from your connected tools. Assign each one to a client so its meetings and replies land in the right place." />
+      <PageHeader
+        title="Campaigns"
+        description="Every campaign from your connected tools. Assign each one to a client so its meetings and replies land in the right place."
+      />
       {rows.length === 0 ? (
         <EmptyState
           icon={Megaphone}
@@ -71,7 +86,14 @@ export default async function CampaignsPage({ searchParams }: PageProps<"/app/ca
           }
         />
       ) : (
-        <CampaignTable q={q} rows={q ? rows.filter((r) => r.name.toLowerCase().includes(q.toLowerCase())) : rows} clients={clientList.map((c) => ({ id: c.id, name: c.name }))} view={view} unmappedCount={unmapped} canEdit={ctx.role !== "member"} />
+        <CampaignTable
+          q={q}
+          rows={q ? rows.filter((r) => r.name.toLowerCase().includes(q.toLowerCase())) : rows}
+          clients={clientList.map((c) => ({ id: c.id, name: c.name }))}
+          view={view}
+          unmappedCount={unmapped}
+          canEdit={ctx.role !== "member"}
+        />
       )}
     </>
   );

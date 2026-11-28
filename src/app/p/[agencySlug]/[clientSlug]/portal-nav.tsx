@@ -14,7 +14,7 @@ export function PortalNav({ base }: { base: string }) {
   ];
   return (
     <nav aria-label="Portal" className="mx-auto max-w-5xl px-2">
-      <ul className="flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+      <ul className="flex [scrollbar-width:none] gap-1 overflow-x-auto overflow-y-hidden">
         {items.map((it) => {
           const active = it.href === base ? pathname === base : pathname.startsWith(it.href);
           return (
@@ -24,7 +24,9 @@ export function PortalNav({ base }: { base: string }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-11 items-center border-b-2 px-3 text-sm whitespace-nowrap transition-colors",
-                  active ? "border-[var(--brand)] font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                  active
+                    ? "text-foreground border-[var(--brand)] font-medium"
+                    : "text-muted-foreground hover:text-foreground border-transparent",
                 )}
               >
                 {it.label}
