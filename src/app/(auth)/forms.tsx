@@ -169,7 +169,7 @@ export function SignupForm({ next, email }: { next?: string; email?: string }) {
           </Button>
           <p className="text-center text-xs text-muted-foreground">
             By continuing you agree to our{" "}
-            <a href="/legal/terms" className="underline">Terms</a> and <a href="/legal/privacy" className="underline">Privacy Policy</a>.
+            <Link href="/legal/terms" className="underline">Terms</Link> and <Link href="/legal/privacy" className="underline">Privacy Policy</Link>.
           </p>
         </form>
       </div>

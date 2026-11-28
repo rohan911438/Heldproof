@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/brand";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -10,13 +11,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="w-full max-w-sm">{children}</div>
       </main>
       <footer className="px-4 pb-6 text-center text-xs text-muted-foreground">
-        <a href="/legal/terms" className="hover:text-foreground">
+        <Link href="/legal/terms" className="hover:text-foreground">
           Terms
-        </a>
+        </Link>
         <span className="mx-2">·</span>
-        <a href="/legal/privacy" className="hover:text-foreground">
+        <Link href="/legal/privacy" className="hover:text-foreground">
           Privacy
-        </a>
+        </Link>
       </footer>
     </div>
   );
