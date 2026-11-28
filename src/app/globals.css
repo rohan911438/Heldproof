@@ -130,3 +130,72 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Marketing motion ─────────────────────────────────────────────────────── */
+@keyframes hp-rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes hp-row-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hp-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes hp-pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+@keyframes hp-float {
+  0%, 100% { transform: translateY(0) rotate(var(--hp-rot, 0deg)); }
+  50% { transform: translateY(-8px) rotate(var(--hp-rot, 0deg)); }
+}
+@keyframes hp-draw {
+  from { stroke-dashoffset: var(--hp-len, 400); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes hp-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes hp-tick {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.hp-rise { animation: hp-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hp-row-in { animation: hp-row-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hp-marquee { animation: hp-marquee 32s linear infinite; }
+.hp-pulse { animation: hp-pulse-ring 1.6s ease-out infinite; }
+.hp-float { animation: hp-float 6s ease-in-out infinite; }
+.hp-tick { animation: hp-tick 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hp-shimmer-text {
+  background: linear-gradient(90deg, var(--foreground) 0%, var(--foreground) 40%, var(--accent) 50%, var(--foreground) 60%, var(--foreground) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hp-shimmer 6s ease-in-out infinite;
+}
+
+/* Scroll reveal: [data-reveal] starts hidden, .is-visible animates it in. */
+[data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+[data-reveal].is-visible { opacity: 1; transform: none; }
+.hp-draw-path { stroke-dasharray: var(--hp-len, 400); stroke-dashoffset: var(--hp-len, 400); }
+.is-visible .hp-draw-path { animation: hp-draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+
+/* Radial glow used behind the hero and final CTA. */
+.hp-glow {
+  background: radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%);
+}
+.hp-mask-fade-x { mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent); }
+.hp-mask-fade-b { mask-image: linear-gradient(to bottom, black 60%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; }
+  .hp-marquee, .hp-float, .hp-pulse, .hp-shimmer-text { animation: none; }
+  .hp-shimmer-text { color: var(--foreground); }
+}
