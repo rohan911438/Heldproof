@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CircleCheck, Info, LayoutDashboard } from "lucide-react";
 import { StatCard } from "@/components/ledger";
+import { LEDGER_HELP } from "@/lib/ledger/help";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, TBody, TD, TH, THead, TR, Table } from "@/components/ui/primitives";
 import { EmptyState, PageHeader } from "@/components/ui/states";
 import { pctChange, pointChange, type PeriodDays } from "@/lib/metrics";
@@ -9,6 +10,7 @@ import { cn, formatMoney, formatNumber, formatPercent } from "@/lib/utils";
 import { requireAgency } from "@/server/auth";
 import { getDashboard } from "@/server/queries/dashboard";
 import { getChecklist } from "@/server/onboarding";
+import { Celebrate } from "./celebrate";
 import { ActivityChart, FunnelBars } from "./charts";
 import { OnboardingChecklist } from "./checklist";
 import { DemoDataButton, SimulateActivityButton } from "./demo-button";
@@ -43,6 +45,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/app">)
         }
       />
 
+      <Celebrate agencyId={ctx.agency.id} milestones={checklist.milestones} />
       {!checklist.dismissed && !checklist.allDone && <OnboardingChecklist checklist={checklist} setupCallUrl={setupCallUrl} />}
 
       {!d.hasData ? (
@@ -62,10 +65,10 @@ export default async function DashboardPage({ searchParams }: PageProps<"/app">)
       ) : (
         <div className="grid gap-6">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard label="Meetings held" value={formatNumber(d.cur.held)} delta={{ value: pctChange(d.cur.held, d.prev.held) }} hint={`of ${d.cur.booked} booked`} href="/app/meetings?view=all" />
-            <StatCard label="Show rate" value={formatPercent(d.cur.showRate)} delta={{ value: pointChange(d.cur.showRate, d.prev.showRate), suffix: " pts" }} href="/app/meetings" />
-            <StatCard label="Client-verified" value={formatNumber(d.cur.verified)} tone="verified" delta={{ value: pctChange(d.cur.verified, d.prev.verified) }} hint={d.cur.qualifiedRate !== null ? `${formatPercent(d.cur.qualifiedRate)} qualified` : undefined} href="/app/meetings" />
-            <StatCard label="Payable now" value={formatMoney(d.cur.payableCents)} hint={d.cur.disputed ? `${d.cur.disputed} disputed held back` : "ready to invoice"} href="/app/billing" />
+            <StatCard label="Meetings held" help={LEDGER_HELP.held} value={formatNumber(d.cur.held)} delta={{ value: pctChange(d.cur.held, d.prev.held) }} hint={`of ${d.cur.booked} booked`} href="/app/meetings?view=all" />
+            <StatCard label="Show rate" help={LEDGER_HELP.showRate} value={formatPercent(d.cur.showRate)} delta={{ value: pointChange(d.cur.showRate, d.prev.showRate), suffix: " pts" }} href="/app/meetings" />
+            <StatCard label="Client-verified" help={LEDGER_HELP.verified} value={formatNumber(d.cur.verified)} tone="verified" delta={{ value: pctChange(d.cur.verified, d.prev.verified) }} hint={d.cur.qualifiedRate !== null ? `${formatPercent(d.cur.qualifiedRate)} qualified` : undefined} href="/app/meetings" />
+            <StatCard label="Payable now" help={LEDGER_HELP.payable} value={formatMoney(d.cur.payableCents)} hint={d.cur.disputed ? `${d.cur.disputed} disputed held back` : "ready to invoice"} href="/app/billing" />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-5">

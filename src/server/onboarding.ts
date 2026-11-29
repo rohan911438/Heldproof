@@ -6,7 +6,7 @@ export type ChecklistStep = { id: string; label: string; minutes: number; done: 
 export async function getChecklist(agencyId: string) {
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [demo, sendingTools, calendars, clients, mapped, rules, invited, members, verified, agency] = await Promise.all([
+  const [demo, sendingTools, calendars, clients, mapped, rules, invited, members, verified, agency, invoices] = await Promise.all([
     supabase.from("clients").select("id", head).eq("agency_id", agencyId).eq("is_demo", true),
     supabase.from("integrations").select("id", head).eq("agency_id", agencyId).eq("is_demo", false).in("provider", ["smartlead", "instantly", "heyreach", "emailbison"]),
     supabase.from("integrations").select("id", head).eq("agency_id", agencyId).eq("is_demo", false).in("provider", ["calcom", "calendly"]),
@@ -17,6 +17,7 @@ export async function getChecklist(agencyId: string) {
     supabase.from("client_members").select("id, client:clients!inner(agency_id, is_demo)", head).eq("client.agency_id", agencyId).eq("client.is_demo", false),
     supabase.from("meetings").select("id", head).eq("agency_id", agencyId).eq("is_demo", false).eq("state", "client_verified"),
     supabase.from("agencies").select("onboarding").eq("id", agencyId).single(),
+    supabase.from("invoices").select("id, client:clients!inner(is_demo)", head).eq("agency_id", agencyId).eq("client.is_demo", false).neq("status", "void"),
   ]);
   const onboarding = (agency.data?.onboarding ?? {}) as { dismissed?: boolean; demoSeen?: boolean };
   const realClients = clients.data?.length ?? 0;
@@ -38,6 +39,8 @@ export async function getChecklist(agencyId: string) {
     total: required.length,
     dismissed: !!onboarding.dismissed,
     allDone: required.every((s) => s.done),
+    /** Real (non-demo) firsts, celebrated once in the UI. */
+    milestones: { firstVerified: (verified.count ?? 0) > 0, firstInvoice: (invoices.count ?? 0) > 0 },
   };
 }
 export type Checklist = Awaited<ReturnType<typeof getChecklist>>;

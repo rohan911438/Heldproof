@@ -143,8 +143,19 @@ export function Timeline({ entries, timeZone }: { entries: TimelineEntry[]; time
   );
 }
 
+/** A "?" mark with a native tooltip and screen-reader text. Not a button, so it can sit inside links. */
+export function HelpMark({ text }: { text: string }) {
+  return (
+    <span title={text} className="inline-flex size-3.5 cursor-help items-center justify-center rounded-full border text-[9px] leading-none text-muted-foreground">
+      <span aria-hidden>?</span>
+      <span className="sr-only">{text}</span>
+    </span>
+  );
+}
+
 export function StatCard({
   label,
+  help,
   value,
   delta,
   hint,
@@ -152,6 +163,7 @@ export function StatCard({
   tone,
 }: {
   label: string;
+  help?: string;
   value: React.ReactNode;
   delta?: { value: number | null; goodWhenUp?: boolean; suffix?: string } | null;
   hint?: string;
@@ -160,7 +172,10 @@ export function StatCard({
 }) {
   const content = (
     <>
-      <p className="text-[13px] text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+        {label}
+        {help && <HelpMark text={help} />}
+      </p>
       <p className={cn("mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums", tone === "verified" && "text-status-verified")}>
         {value}
       </p>
