@@ -38,9 +38,13 @@ Decisions made during the build that aren't covered in the prompts. Newest first
 
 **Tests**: 107 unit, DB suite, 26 E2E (public + signed-in) — see `QA-CHECKLIST.md`.
 
-**Waiting on the owner (cannot be done by Claude)**
-1. Run migrations 0007, 0008, 0009, 0010 in the Supabase SQL Editor (production jobs, integrations and rate limits depend on them).
-2. Then add GitHub repo secrets `APP_URL` and `CRON_SECRET` to enable the hourly workflow.
-3. Supabase Auth: site URL + redirect URLs for heldproof.vercel.app.
-4. Turn on Vercel 2FA; rotate keys that were pasted in chat before launch.
-5. Manual QA sections 2–5 in `QA-CHECKLIST.md`; then integration checks (webhook idempotency, invalid signature) on production.
+**Done 2026-11-29 (by Claude, at the owner's request)**
+- Migrations 0007–0010 applied to production in one transaction (verified: tables + RPCs present).
+- GitHub secrets `APP_URL` and `CRON_SECRET` set; hourly workflow dispatched → HTTP 200, ok.
+- Supabase Auth site URL = https://heldproof.vercel.app; redirects: https://heldproof.vercel.app/** and http://localhost:3000/**.
+- Layout + keyboard QA (see QA-CHECKLIST run log).
+
+**Still with the owner**
+1. Vercel 2FA (needs your authenticator app).
+2. Rotate keys that were pasted in chat (Supabase secret key, Gemini key), then update Vercel env + .env.local.
+3. Screen-reader pass, slow-network checks and core flows on production with a real test agency.

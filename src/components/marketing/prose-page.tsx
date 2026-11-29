@@ -18,9 +18,9 @@ export function ProsePage({
   return (
     <div className="relative">
       <div className="bg-ledger-grid hp-mask-fade-b absolute inset-x-0 top-0 -z-10 h-72" aria-hidden />
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[200px_1fr]">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[200px_1fr]">
         {nav ? (
-          <nav aria-label="Section" className="lg:sticky lg:top-24 lg:self-start">
+          <nav aria-label="Section" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <ul className="flex gap-1 overflow-x-auto lg:flex-col">
               {nav.map((n) => (
                 <li key={n.href}>

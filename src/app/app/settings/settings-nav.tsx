@@ -16,7 +16,7 @@ const ITEMS = [
 export function SettingsNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Settings" className="lg:sticky lg:top-20 lg:self-start">
+    <nav aria-label="Settings" className="min-w-0 lg:sticky lg:top-20 lg:self-start">
       <ul className="flex [scrollbar-width:none] gap-1 overflow-x-auto lg:flex-col">
         {ITEMS.map((it) => {
           const active = pathname === it.href;

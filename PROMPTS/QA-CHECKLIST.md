@@ -55,3 +55,4 @@ Then work through this list on the **production** URL. Tick each box, note anyth
 | Date | Who | Build | Result | Notes |
 |---|---|---|---|---|
 | 2026-11-29 | Claude (automated parts) | `main` | Sections 1 (unit + E2E), 6 (route auth), 7 (headers, redirect) pass locally | Manual sections 2–5 still to do by a person; DB-dependent checks wait on migrations 0007–0010 |
+| 2026-11-29 | Claude (Playwright + Chrome) | `7d6251a`+ | 96 layout checks (public pages on prod at 375/768/1440, app + portal locally at 375/1440, light + dark): fixed mobile overflow on legal pages and settings; keyboard: focus ring, Ctrl K, Esc, focus return pass; prod hourly job HTTP 200 | Still for a person: screen reader pass, slow-network/offline actions, core flows on prod with a real test agency |
