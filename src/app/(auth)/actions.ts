@@ -6,6 +6,7 @@ import { safeNext } from "@/lib/safe-next";
 import { z } from "zod";
 import { fail, fromZod, ok, type ActionResult } from "@/lib/action";
 import { createClient } from "@/lib/supabase/server";
+import { clientIp, rateLimit, RATE_LIMITED_MESSAGE } from "@/server/rate-limit";
 
 const emailSchema = z.email({ error: "Enter a valid email address." }).trim().toLowerCase();
 const passwordSchema = z
@@ -13,7 +14,11 @@ const passwordSchema = z
   .min(8, { error: "Use at least 8 characters." })
   .max(72, { error: "Use at most 72 characters." });
 
-/** Only allow same-site relative redirects (prevents open redirects). */
+/** True when every [key, max, windowSeconds] limit still has room. Keys are scoped per action. */
+async function allowed(action: string, limits: [string, number, number][]): Promise<boolean> {
+  const results = await Promise.all(limits.map(([key, max, win]) => rateLimit(`auth:${action}:${key}`, max, win)));
+  return results.every(Boolean);
+}
 
 async function siteOrigin(): Promise<string> {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
@@ -28,6 +33,8 @@ export async function signInWithPassword(_: unknown, form: FormData): Promise<Ac
     .object({ email: emailSchema, password: z.string().min(1, { error: "Enter your password." }) })
     .safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return fromZod(parsed.error);
+  const ip = await clientIp();
+  if (!(await allowed("signin", [[`ip:${ip}`, 30, 600], [`email:${parsed.data.email}`, 10, 600]]))) return fail(RATE_LIMITED_MESSAGE);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -47,6 +54,7 @@ export async function sendMagicLink(_: unknown, form: FormData): Promise<ActionR
 
   const supabase = await createClient();
   const next = safeNext(form.get("next"), "/after-login");
+  if (!(await allowed("magic", [[`ip:${await clientIp()}`, 20, 3600], [`email:${parsed.data}`, 5, 3600]]))) return fail(RATE_LIMITED_MESSAGE);
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data,
     options: {
@@ -68,6 +76,7 @@ export async function signUp(_: unknown, form: FormData): Promise<ActionResult<{
     })
     .safeParse({ fullName: form.get("fullName"), email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return fromZod(parsed.error);
+  if (!(await allowed("signup", [[`ip:${await clientIp()}`, 10, 3600]]))) return fail(RATE_LIMITED_MESSAGE);
 
   const supabase = await createClient();
   const next = safeNext(form.get("next"), "/onboarding");
@@ -92,6 +101,7 @@ export async function signUp(_: unknown, form: FormData): Promise<ActionResult<{
 export async function sendPasswordReset(_: unknown, form: FormData): Promise<ActionResult<{ email: string }>> {
   const parsed = emailSchema.safeParse(form.get("email"));
   if (!parsed.success) return fail("Enter a valid email address.", { email: ["Enter a valid email address."] });
+  if (!(await allowed("reset", [[`ip:${await clientIp()}`, 20, 3600], [`email:${parsed.data}`, 5, 3600]]))) return fail(RATE_LIMITED_MESSAGE);
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
     redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password`,

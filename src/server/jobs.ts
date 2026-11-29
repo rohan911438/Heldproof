@@ -92,6 +92,8 @@ async function dailyJob(admin: Admin) {
   const day = 86_400_000;
   const iso = (ms: number) => new Date(Date.now() - ms).toISOString();
   // Retention: expired tokens (30d after expiry), raw webhook payloads (30d), job history (90d).
+  // Rate-limit windows are at most an hour; older rows are dead weight. Ignore errors (table may not exist yet).
+  await admin.from("rate_limits").delete().lt("window_start", iso(day));
   const [tokens, deliveries, runs] = await Promise.all([
     admin.from("verification_tokens").delete({ count: "exact" }).lt("expires_at", iso(30 * day)),
     admin.from("webhook_deliveries").delete({ count: "exact" }).lt("received_at", iso(30 * day)),

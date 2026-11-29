@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NOT_QUALIFIED_REASONS, type NotQualifiedReason } from "@/lib/ledger/transitions";
+import { rateLimit } from "@/server/rate-limit";
 import { applyLink, undoLink } from "@/server/verify-link";
 
 async function reqCtx() {
@@ -13,7 +14,14 @@ async function reqCtx() {
   };
 }
 
+/** Cap answers per IP so a forwarded or leaked link can't be hammered. */
+async function limited() {
+  const { ip } = await reqCtx();
+  return !(await rateLimit(`verify:ip:${ip ?? "unknown"}`, 60, 600));
+}
+
 export async function submitAnswer(token: string, form: FormData) {
+  if (await limited()) redirect(`/v/${token}?error=failed`);
   const action = form.get("action");
   if (action === "qualified") {
     const res = await applyLink(token, { action: "qualified" }, await reqCtx());
@@ -36,6 +44,7 @@ export async function submitAnswer(token: string, form: FormData) {
 }
 
 export async function undoAnswer(token: string) {
+  if (await limited()) redirect(`/v/${token}?undo=failed`);
   const res = await undoLink(token);
   redirect(res.ok ? `/v/${token}?undone=1` : `/v/${token}?undo=failed`);
 }

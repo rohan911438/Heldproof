@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { getAdapter } from "@/lib/integrations";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadSecrets, processDelivery, redactPayload } from "@/server/integrations";
+import { rateLimit } from "@/server/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,8 @@ export async function POST(req: Request, ctx: RouteContext<"/api/webhooks/[provi
   const { provider, token } = await ctx.params;
   const adapter = getAdapter(provider);
   if (!adapter || !/^[0-9a-f]{20,64}$/.test(token)) return json(404, { error: "Unknown webhook" });
+  // Generous per-endpoint cap: providers burst, but a runaway loop or flood must not swamp the DB.
+  if (!(await rateLimit(`webhook:${token}`, 600, 60))) return json(429, { error: "Too many requests" });
 
   const admin = createAdminClient();
   const { data: integ } = await admin
