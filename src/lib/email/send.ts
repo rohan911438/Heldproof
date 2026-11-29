@@ -15,6 +15,8 @@ const sendSchema = z.object({
   agencyId: z.string().uuid().nullable().optional(),
   replyTo: z.email().optional(),
   isDemo: z.boolean().optional(),
+  /** Non-transactional mail: adds RFC 8058 one-click List-Unsubscribe headers. */
+  unsubscribeUrl: z.url().optional(),
 });
 
 export type SendInput = z.input<typeof sendSchema> & { email: Email };
@@ -26,6 +28,35 @@ export function capDecision(sentToday: number, dailyLimit: number, priority: num
   // Over 80%: only critical mail (auth, verification, invites) goes out; the rest waits.
   if (sentToday < dailyLimit && priority <= EMAIL_PRIORITY.invite) return "send";
   return "queue";
+}
+
+/** The page link (/unsubscribe/:token) has a POST twin under /api for mail clients' one-click unsubscribe. */
+function oneClickUrl(pageUrl: string) {
+  const u = new URL(pageUrl);
+  u.pathname = u.pathname.replace(/^\/unsubscribe\//, "/api/unsubscribe/");
+  return u.toString();
+}
+
+/** Pure: true exactly when this send takes the 24h count to 80% of the cap, so the alert fires once per window. */
+export function crossesAlertThreshold(sentBefore: number, dailyLimit: number): boolean {
+  return sentBefore + 1 === Math.ceil(dailyLimit * 0.8);
+}
+
+async function alertAdmins(env: ReturnType<typeof getServerEnv>, sentBefore: number) {
+  const admins = env.ADMIN_EMAILS.split(",").map((e) => e.trim()).filter(Boolean);
+  const n = sentBefore + 1;
+  for (const to of admins) {
+    await sendEmail({
+      to,
+      template: "cap_alert",
+      kind: "alert",
+      email: {
+        subject: `Heldproof email at 80% of the daily cap (${n}/${env.EMAIL_DAILY_LIMIT})`,
+        html: `<p>Heldproof has sent ${n} of ${env.EMAIL_DAILY_LIMIT} emails in the last 24 hours. Non-critical mail is now queued until the window clears. Consider upgrading the Resend plan.</p>`,
+        text: `Heldproof has sent ${n} of ${env.EMAIL_DAILY_LIMIT} emails in the last 24 hours. Non-critical mail is now queued until the window clears.`,
+      },
+    });
+  }
 }
 
 async function postToResend(apiKey: string, payload: Record<string, unknown>) {
@@ -51,7 +82,7 @@ async function postToResend(apiKey: string, payload: Record<string, unknown>) {
 export async function sendEmail(input: SendInput): Promise<SendResult> {
   const parsed = sendSchema.safeParse(input);
   if (!parsed.success) return { status: "failed", error: "Invalid email input" };
-  const { to, template, kind, agencyId, replyTo, isDemo } = parsed.data;
+  const { to, template, kind, agencyId, replyTo, isDemo, unsubscribeUrl } = parsed.data;
   const env = getServerEnv();
   const admin = createAdminClient();
   const priority = EMAIL_PRIORITY[kind];
@@ -96,6 +127,9 @@ export async function sendEmail(input: SendInput): Promise<SendResult> {
     html: input.email.html,
     text: input.email.text,
     ...(replyTo ? { reply_to: replyTo } : {}),
+    ...(unsubscribeUrl
+      ? { headers: { "List-Unsubscribe": `<${oneClickUrl(unsubscribeUrl)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }
+      : {}),
   };
 
   if (capDecision(count ?? 0, env.EMAIL_DAILY_LIMIT, priority) === "queue") {
@@ -106,6 +140,7 @@ export async function sendEmail(input: SendInput): Promise<SendResult> {
   const result = await postToResend(env.RESEND_API_KEY, message);
   if (result.ok) {
     await log("sent", { provider_id: result.id });
+    if (kind !== "alert" && crossesAlertThreshold(count ?? 0, env.EMAIL_DAILY_LIMIT)) await alertAdmins(env, count ?? 0);
     return { status: "sent", id: result.id };
   }
   await log("failed", { error: result.error });

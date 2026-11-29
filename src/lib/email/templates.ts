@@ -274,14 +274,15 @@ export function weeklyDigestEmail(o: {
   };
 }
 
-export function lifecycleEmail(o: { heading: string; paragraphs: string[]; cta: { label: string; url: string } }): Email {
+export function lifecycleEmail(o: { heading: string; paragraphs: string[]; cta: { label: string; url: string }; unsubscribeUrl?: string }): Email {
   return {
     subject: o.heading,
     html: layout({
       brand: HELDPROOF_BRAND,
       preheader: o.paragraphs[0] ?? o.heading,
+      footer: o.unsubscribeUrl ? `<a href="${esc(o.unsubscribeUrl)}" style="color:#6b706b">Unsubscribe from onboarding emails</a>` : undefined,
       body: h1(o.heading) + o.paragraphs.map((x) => p(esc(x))).join("") + button(o.cta.url, o.cta.label, HELDPROOF_BRAND.color!),
     }),
-    text: `${o.heading}\n\n${o.paragraphs.join("\n\n")}\n\n${o.cta.label}: ${o.cta.url}`,
+    text: `${o.heading}\n\n${o.paragraphs.join("\n\n")}\n\n${o.cta.label}: ${o.cta.url}${o.unsubscribeUrl ? `\n\nUnsubscribe from onboarding emails: ${o.unsubscribeUrl}` : ""}`,
   };
 }

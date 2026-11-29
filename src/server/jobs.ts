@@ -3,6 +3,7 @@ import { reportWeekDue } from "@/lib/jobs/schedule";
 import { flushEmailQueue } from "@/lib/email/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncAll } from "@/server/integrations";
+import { runLifecycle } from "@/server/lifecycle";
 import { deliverReport, generateReport, reportSettings } from "@/server/reports";
 import { sendDueReminders } from "@/server/verification";
 
@@ -82,9 +83,10 @@ async function hourlyJob(admin: Admin, timeUp: Deadline) {
   if (error) throw new Error(`auto_confirm_meetings: ${error.message}`);
   const reminders = await sendDueReminders();
   const reports = await weeklyReports(admin, timeUp);
+  const lifecycle = await runLifecycle(timeUp);
   // Platforms that can't run a 15-minute schedule (Vercel Hobby, GitHub Actions budget) sync hourly instead.
   const sync = await runJob("sync").catch((e: unknown) => ({ ok: false, error: e instanceof Error ? e.message : String(e) }));
-  return { autoConfirmed, reminders: reminders.sent, reports, sync };
+  return { autoConfirmed, reminders: reminders.sent, reports, lifecycle, sync };
 }
 
 async function dailyJob(admin: Admin) {

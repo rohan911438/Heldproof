@@ -46,7 +46,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       // Verification and evidence links carry secrets in the path: never leak them via Referer.
-      { source: "/(v|e|invite)/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/(v|e|invite|unsubscribe)/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },
   // Cache Components are not fully supported on Cloudflare (OpenNext) yet.
