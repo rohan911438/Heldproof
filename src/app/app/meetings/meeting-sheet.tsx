@@ -204,7 +204,7 @@ function EvidencePanel({ detail }: { detail: MeetingDetail }) {
       {mode === "file" && (
         <form action={fileAction} className="grid gap-3 rounded-lg border bg-muted/30 p-3">
           <input type="hidden" name="meetingId" value={detail.meeting.id} />
-          <Input type="file" name="file" required className="h-auto py-1.5" aria-label="File" />
+          <Input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.mp3,.m4a,.wav,.mp4,.webm,.mov,.txt,.csv,.eml,.docx,.xlsx,.pptx" className="h-auto py-1.5" aria-label="File" />
           <p className="text-xs text-muted-foreground">PDF, image, audio or document. Up to 10 MB.</p>
           <div className="flex justify-end">
             <Button type="submit" size="sm" loading={filePending}>

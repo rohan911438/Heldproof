@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Dialog as D } from "radix-ui";
-import { Bell, Building2, CalendarCheck2, LogOut, Megaphone, Search, User } from "lucide-react";
+import { Bell, Building2, CalendarCheck2, LifeBuoy, LogOut, Megaphone, MessageSquare, Search, User } from "lucide-react";
+import { SUPPORT_EMAIL } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, Kbd } from "@/components/ui/primitives";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Popover, PopoverContent, PopoverTrigger } from "@/components/ui/overlays";
@@ -82,6 +83,16 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
           <Link href="/app/settings/profile">
             <User /> Profile
           </Link>
+        </MenuItem>
+        <MenuItem asChild>
+          <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Help with Heldproof")}`}>
+            <LifeBuoy /> Help &amp; support
+          </a>
+        </MenuItem>
+        <MenuItem asChild>
+          <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Heldproof feedback")}`}>
+            <MessageSquare /> Send feedback
+          </a>
         </MenuItem>
         <div className="flex items-center justify-between px-2 py-1.5 text-sm">
           <span>Theme</span>

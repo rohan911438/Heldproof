@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Download } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -59,6 +60,28 @@ export default async function WorkspaceSettingsPage() {
           </CardHeader>
           <CardContent>
             <ReportSettingsForm value={reportSettings(agency.settings)} />
+          </CardContent>
+        </Card>
+      )}
+      {isAdmin && (
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Export your data</CardTitle>
+              <CardDescription>Download everything in this workspace as CSV. Your data is always yours to take.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {(["meetings", "events", "invoices", "leads"] as const).map((d) => (
+              <a
+                key={d}
+                href={`/api/export/${d}`}
+                download
+                className="inline-flex h-9 items-center gap-2 rounded-md border bg-surface px-4 text-sm font-medium capitalize hover:bg-muted"
+              >
+                <Download className="size-4" aria-hidden /> {d}
+              </a>
+            ))}
           </CardContent>
         </Card>
       )}

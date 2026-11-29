@@ -1,6 +1,7 @@
 "use server";
 
 import { mapPool } from "@/lib/concurrency";
+import { evidenceContentType } from "@/lib/uploads";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fail, fromZod, ok, userMessage, type ActionResult } from "@/lib/action";
@@ -144,6 +145,8 @@ export async function uploadEvidence(_: unknown, form: FormData): Promise<Action
   if (!meetingId.success) return fail("Meeting not found.");
   if (!(file instanceof File) || file.size === 0) return fail("Choose a file to upload.");
   if (file.size > MAX_UPLOAD) return fail("Files can be up to 10 MB.");
+  const contentType = evidenceContentType(file.name);
+  if (!contentType) return fail("Upload a PDF, image, audio or video recording, document, CSV or email file.");
 
   const supabase = await createClient();
   const { data: m } = await supabase.from("meetings").select("id").eq("id", meetingId.data).eq("agency_id", ctx.agency.id).maybeSingle();
@@ -152,7 +155,7 @@ export async function uploadEvidence(_: unknown, form: FormData): Promise<Action
   const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
   const path = `${ctx.agency.id}/${meetingId.data}/${crypto.randomUUID()}-${safeName}`;
   const admin = createAdminClient();
-  const { error: upErr } = await admin.storage.from("evidence").upload(path, file, { contentType: file.type || "application/octet-stream" });
+  const { error: upErr } = await admin.storage.from("evidence").upload(path, file, { contentType });
   if (upErr) return fail("Upload failed. Please try again.");
 
   const { error } = await supabase.from("meeting_evidence").insert({

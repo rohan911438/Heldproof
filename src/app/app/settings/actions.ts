@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isSafeSvg } from "@/lib/uploads";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -67,6 +68,7 @@ export async function uploadLogo(_: unknown, form: FormData): Promise<ActionResu
   if (!(file instanceof File) || file.size === 0) return fail("Choose an image.");
   if (!LOGO_TYPES.includes(file.type)) return fail("Use a PNG, JPG, SVG or WebP image.");
   if (file.size > 1024 * 1024) return fail("Logos can be up to 1 MB.");
+  if (file.type === "image/svg+xml" && !isSafeSvg(await file.text())) return fail("This SVG contains scripts or links we can't accept. Export it as a plain SVG or PNG.");
   const ext = file.type.split("/")[1]!.replace("svg+xml", "svg").replace("jpeg", "jpg");
   const path = `${ctx.agency.id}/logo-${Date.now()}.${ext}`;
   const admin = createAdminClient();

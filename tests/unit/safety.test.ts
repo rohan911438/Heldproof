@@ -29,3 +29,20 @@ describe("mapPool", () => {
     expect(await mapPool([], 4, async () => 1)).toEqual([]);
   });
 });
+
+describe("uploads", async () => {
+  const { evidenceContentType, isSafeSvg } = await import("@/lib/uploads");
+  it("derives evidence types from the extension, not the browser", () => {
+    expect(evidenceContentType("Call Recording.MP4")).toBe("video/mp4");
+    expect(evidenceContentType("notes.pdf")).toBe("application/pdf");
+    expect(evidenceContentType("page.html")).toBeNull();
+    expect(evidenceContentType("run.exe")).toBeNull();
+    expect(evidenceContentType("noextension")).toBeNull();
+  });
+  it("rejects scripted SVGs", () => {
+    expect(isSafeSvg('<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>')).toBe(true);
+    expect(isSafeSvg("<svg><script>alert(1)</script></svg>")).toBe(false);
+    expect(isSafeSvg('<svg onload="x()"></svg>')).toBe(false);
+    expect(isSafeSvg('<svg><a href="javascript:x()">a</a></svg>')).toBe(false);
+  });
+});
