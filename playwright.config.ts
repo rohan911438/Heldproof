@@ -2,6 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3000;
 
+// Local runs read test-account credentials from .env.local (never printed).
+try {
+  process.loadEnvFile(".env.local");
+} catch {}
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
