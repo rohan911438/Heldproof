@@ -22,3 +22,25 @@ Decisions made during the build that aren't covered in the prompts. Newest first
 - **DB:** migration 0009 adds indexes for hot reads (deliveries by agency/time, meetings by campaign/invoice, sent-email count) and for cascading FKs (agency purge). **Needs running on remote** along with 0007/0008.
 - **Concurrency:** the email queue claims rows (`queued → sending`) before sending, so overlapping cron runs can't double-send. Bulk transitions use a bounded pool (`mapPool`, 6 in flight) over the row-locking `transition_meeting` RPC. Verification tokens are batch-inserted.
 - **Security fix found on the way:** `/login` and `/signup` redirected signed-in users to a raw `?next=`. All post-auth redirects now go through `safeNext` (blocks `//host`, `/\host`, absolute URLs, control chars).
+
+## Final audit — 2026-11-29
+
+**Security**
+- Every server action checks auth (`requireAgency` / `requirePortal` + approver role / rate-limited token flows); every API route checks a session, cron secret, webhook token or share token (`/api/health` is public by design).
+- Cross-tenant E2E: foreign client/report/invoice/integration/portal URLs render not-found; invoice files refuse.
+- Only `dangerouslySetInnerHTML` is the static theme script; report email HTML escapes input.
+- Uploads: evidence extension allowlist with server-decided content type; SVG logos with script/handlers rejected.
+- CSV exports (admin-only, RLS) neutralise formula injection and never include invoice share tokens.
+
+**Accessibility**: axe WCAG 2 A/AA + best practice on 13 pages × light/dark → 0 violations.
+
+**Ops**: Docker image builds (312 MB), non-root, healthcheck healthy; compose config valid.
+
+**Tests**: 107 unit, DB suite, 26 E2E (public + signed-in) — see `QA-CHECKLIST.md`.
+
+**Waiting on the owner (cannot be done by Claude)**
+1. Run migrations 0007, 0008, 0009, 0010 in the Supabase SQL Editor (production jobs, integrations and rate limits depend on them).
+2. Then add GitHub repo secrets `APP_URL` and `CRON_SECRET` to enable the hourly workflow.
+3. Supabase Auth: site URL + redirect URLs for heldproof.vercel.app.
+4. Turn on Vercel 2FA; rotate keys that were pasted in chat before launch.
+5. Manual QA sections 2–5 in `QA-CHECKLIST.md`; then integration checks (webhook idempotency, invalid signature) on production.
