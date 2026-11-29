@@ -84,27 +84,46 @@ export default function Home() {
               <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
             <h1 className="hp-rise mt-8 text-[clamp(3rem,9vw,7.5rem)] leading-[0.92] font-semibold tracking-[-0.045em] text-balance" style={{ animationDelay: "80ms" }}>
-              Meetings you
+              <span className="hp-ink-gradient">Meetings you</span>
               <br />
-              can <span className="font-display tracking-[-0.02em] text-accent italic">prove.</span>
+              <span className="font-light text-muted-foreground">can </span>
+              <span className="relative inline-block font-display tracking-[-0.02em] text-accent italic">
+                prove.
+                <svg className="hp-draw absolute -bottom-[0.08em] left-[2%] w-[96%]" viewBox="0 0 300 24" fill="none" preserveAspectRatio="none" aria-hidden>
+                  <path d="M4 16 C 70 6, 150 4, 296 12" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                </svg>
+              </span>
             </h1>
-            <p className="hp-rise mx-auto mt-8 max-w-xl text-lg text-pretty text-muted-foreground" style={{ animationDelay: "160ms" }}>
-              The proof layer for outbound agencies. Every meeting tracked from booked to held to client-verified, and every invoice backed by evidence.
+            <p className="hp-rise mx-auto mt-9 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground sm:text-xl" style={{ animationDelay: "160ms" }}>
+              The <span className="font-medium text-foreground">proof layer</span> for outbound agencies. Every meeting tracked from{" "}
+              <span className="hp-pill border-status-booked/40 bg-status-booked/15 text-status-booked">booked</span> to{" "}
+              <span className="hp-pill border-status-held/40 bg-status-held/15 text-status-held">held</span> to{" "}
+              <span className="hp-pill border-accent/40 bg-accent/15 text-accent">client-verified</span>, and every invoice backed by{" "}
+              <span className="hp-marker text-foreground">evidence</span>.
             </p>
             <div className="hp-rise mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: "240ms" }}>
               <Link
                 href="/signup"
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-7 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
+                className="hp-shine group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-full bg-accent px-7 text-sm font-semibold text-accent-foreground shadow-[0_0_0_1px_rgba(52,195,138,0.4),0_12px_40px_-8px_rgba(52,195,138,0.55)] transition-transform hover:-translate-y-0.5"
               >
                 Start free <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              <Link href="/#story" className="inline-flex h-12 items-center gap-2 rounded-full border px-7 text-sm font-medium transition-colors hover:bg-surface">
+              <Link href="/#story" className="group inline-flex h-12 items-center gap-2 rounded-full border bg-surface/40 px-7 text-sm font-medium backdrop-blur transition-colors hover:bg-surface">
+                <span className="relative flex size-2">
+                  <span className="hp-pulse absolute inset-0 rounded-full bg-accent" />
+                  <span className="relative size-2 rounded-full bg-accent" />
+                </span>
                 See a meeting&apos;s life
               </Link>
             </div>
-            <p className="hp-rise mt-6 text-[13px] text-muted-foreground" style={{ animationDelay: "320ms" }}>
-              Free plan · no card · read-only API keys · set up with you in 24 hours
-            </p>
+            <ul className="hp-rise mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-muted-foreground" style={{ animationDelay: "320ms" }}>
+              {["Free plan", "No card", "Read-only API keys", "Set up with you in 24 hours"].map((t) => (
+                <li key={t} className="inline-flex items-center gap-1.5">
+                  <Check className="size-3.5 text-accent" aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="relative mt-20">
