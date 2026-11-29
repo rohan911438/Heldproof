@@ -155,7 +155,7 @@ export function VerifyEmailDemo({ className }: { className?: string }) {
         <span
           className={cn(
             "relative inline-flex h-8 items-center justify-center rounded-md text-[12px] font-medium transition-all duration-300",
-            tapped ? "scale-95 bg-accent text-accent-foreground" : "bg-accent/90 text-accent-foreground",
+            tapped ? "scale-95 bg-accent text-accent-foreground" : "bg-accent text-accent-foreground",
           )}
         >
           Qualified

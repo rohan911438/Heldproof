@@ -19,11 +19,12 @@
   --accent-foreground: #ffffff;
   --accent-soft: #e3f2ea;
 
-  --status-booked: #6b7280;
-  --status-held: #2563eb;
+  --status-booked: #5b616c;
+  --status-held: #1d4fd8;
   --status-verified: #0f7a52;
-  --status-warning: #b45309;
+  --status-warning: #9a4a07;
   --status-danger: #c2410c;
+  --on-danger: #ffffff;
 
   --radius: 8px;
 }
@@ -45,6 +46,7 @@
     --status-verified: #34c38a;
     --status-warning: #f59e0b;
     --status-danger: #fb7185;
+    --on-danger: #1a0a0d;
   }
 }
 
@@ -64,9 +66,11 @@
   --status-verified: #34c38a;
   --status-warning: #f59e0b;
   --status-danger: #fb7185;
+  --on-danger: #1a0a0d;
 }
 
 @theme inline {
+  --color-on-danger: var(--on-danger);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
@@ -221,6 +225,7 @@
   --status-verified: #34c38a;
   --status-warning: #f59e0b;
   --status-danger: #fb7185;
+  --on-danger: #1a0a0d;
   background-color: var(--background);
   color: var(--foreground);
   color-scheme: dark;
@@ -260,8 +265,10 @@
 .hp-word { opacity: calc(0.18 + 0.82 * var(--p, 0)); transition: opacity 0.15s linear; }
 
 /* Lifecycle story: the active step is driven by data-active. */
-.hp-step { opacity: 0.38; transition: opacity 0.4s ease, transform 0.4s ease; }
-.hp-step[data-active="true"] { opacity: 1; }
+.hp-step { transition: color 0.4s ease, transform 0.4s ease; }
+/* Inactive steps recede by colour, not opacity, so text keeps WCAG contrast. */
+.hp-step[data-active="false"] h3 { color: var(--muted-foreground); }
+
 .hp-step-bar { transform: scaleY(0); transform-origin: top; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .hp-step[data-active="true"] .hp-step-bar { transform: scaleY(1); }
 

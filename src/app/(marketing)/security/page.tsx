@@ -50,9 +50,9 @@ export default function SecurityPage() {
           ))}
         </div>
         <Reveal className="mt-12 rounded-2xl border bg-surface p-6 text-sm text-muted-foreground">
-          Found a vulnerability? Email <a href="mailto:security@heldproof.com" className="text-accent hover:underline">security@heldproof.com</a>. See also our{" "}
-          <Link href="/legal/dpa" className="text-accent hover:underline">DPA</Link> and{" "}
-          <Link href="/legal/subprocessors" className="text-accent hover:underline">sub-processors</Link>.
+          Found a vulnerability? Email <a href="mailto:security@heldproof.com" className="text-accent underline underline-offset-2">security@heldproof.com</a>. See also our{" "}
+          <Link href="/legal/dpa" className="text-accent underline underline-offset-2">DPA</Link> and{" "}
+          <Link href="/legal/subprocessors" className="text-accent underline underline-offset-2">sub-processors</Link>.
         </Reveal>
       </section>
     </>

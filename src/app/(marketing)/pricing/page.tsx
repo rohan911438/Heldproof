@@ -106,7 +106,7 @@ export default function PricingPage() {
           <Reveal>
             <h2 className="text-2xl font-semibold tracking-tight">Pricing questions</h2>
             <p className="mt-3 text-pretty text-muted-foreground">
-              Not sure which plan fits? <Link href="/signup" className="text-accent hover:underline">Start free</Link> and book a setup call from inside the app.
+              Not sure which plan fits? <Link href="/signup" className="text-accent underline underline-offset-2">Start free</Link> and book a setup call from inside the app.
             </p>
           </Reveal>
           <div className="divide-y rounded-2xl border bg-surface">

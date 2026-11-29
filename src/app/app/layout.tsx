@@ -44,7 +44,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           </div>
         </header>
         {hasDemo && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-accent-soft px-4 py-2 text-sm sm:px-6">
+          <div role="region" aria-label="Demo data notice" className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-accent-soft px-4 py-2 text-sm sm:px-6">
             <span className="flex items-center gap-2 font-medium text-accent">
               <FlaskConical className="size-4" aria-hidden /> You&apos;re viewing demo data.
             </span>

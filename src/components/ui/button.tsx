@@ -11,7 +11,7 @@ export const buttonVariants = cva(
         primary: "bg-accent text-accent-foreground shadow-xs hover:bg-accent/90",
         secondary: "border bg-surface text-foreground shadow-xs hover:bg-muted",
         ghost: "text-foreground hover:bg-muted",
-        danger: "bg-status-danger text-white shadow-xs hover:bg-status-danger/90",
+        danger: "bg-status-danger text-on-danger shadow-xs hover:bg-status-danger/90",
         link: "h-auto px-0 text-accent underline-offset-4 hover:underline",
       },
       size: {

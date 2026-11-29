@@ -41,7 +41,7 @@ export default async function PortalLayout({
       style={{ ["--brand" as string]: brand } as React.CSSProperties}
     >
       {ctx.role === "agency" && (
-        <div className="bg-foreground text-background flex items-center justify-center gap-2 px-4 py-2 text-center text-xs">
+        <div role="region" aria-label="Preview notice" className="bg-foreground text-background flex items-center justify-center gap-2 px-4 py-2 text-center text-xs">
           <Eye className="size-3.5" aria-hidden /> Preview: this is what {ctx.client.name} sees.
           <Link href={`/app/clients`} className="underline underline-offset-2">
             Back to Heldproof
